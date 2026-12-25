@@ -1,0 +1,42 @@
+name: bidwheel
+
+services:
+  postgres:
+    image: postgres:17
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${DB_PORT}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  bootstrap:
+    image: postgres:17
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./scripts:/scripts:ro
+
+    command: ["sh", "/scripts/bootstrap.sh"]
+
+    restart: no
+
+volumes:
+  postgres_data:
