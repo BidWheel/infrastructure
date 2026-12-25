@@ -28,6 +28,9 @@ services:
       PGUSER: postgres
       PGPASSWORD: ${POSTGRES_PASSWORD}
 
+    env_file:
+      - .env
+
     volumes:
       - ./scripts:/scripts:ro
 
